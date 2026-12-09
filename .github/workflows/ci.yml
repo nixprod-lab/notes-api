@@ -1,0 +1,38 @@
+# CI de la app: construye y comprueba. Si es un push a main y todo pasó,
+# le pide a infra que abra un PR actualizando esta app en su flake.lock.
+# Este repo NO puede desplegar: solo pedir. El merge lo decide infra.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Construir y comprobar
+        run: nix flake check -L
+
+  avisar-a-infra:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pedir el PR en nixprod-lab/infra
+        env:
+          # Token de grano fino SOLO sobre nixprod-lab/infra (ver el README).
+          GH_TOKEN: ${{ secrets.INFRA_DISPATCH_TOKEN }}
+        run: |
+          gh api repos/nixprod-lab/infra/dispatches \
+            -f event_type=actualizar-app \
+            -f "client_payload[app]=notes-api" \
+            -f "client_payload[commit]=$GITHUB_SHA"
