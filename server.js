@@ -10,6 +10,9 @@
 //   - $CREDENTIALS_DIRECTORY/db-password: credencial de systemd.
 "use strict";
 
+// ROTO A PROPÓSITO (artículo 11): la app sale nada más arrancar.
+process.exit(1);
+
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
