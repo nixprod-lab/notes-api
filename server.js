@@ -10,9 +10,6 @@
 //   - $CREDENTIALS_DIRECTORY/db-password: credencial de systemd.
 "use strict";
 
-// ROTO A PROPÓSITO (artículo 11): la app sale nada más arrancar.
-process.exit(1);
-
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -86,7 +83,7 @@ async function handle(req, res) {
   if (url.pathname === "/api/health" && req.method === "GET") {
     try {
       await pool.query("SELECT 1");
-      return send(res, 200, { status: "ok", db: "ok", version: 2 });
+      return send(res, 200, { status: "ok", db: "ok", version: 3 });
     } catch (err) {
       console.error("health: db error:", err.message);
       return send(res, 503, { status: "degraded", db: "down" });
