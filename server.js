@@ -83,7 +83,7 @@ async function handle(req, res) {
   if (url.pathname === "/api/health" && req.method === "GET") {
     try {
       await pool.query("SELECT 1");
-      return send(res, 200, { status: "ok", db: "ok" });
+      return send(res, 200, { status: "ok", db: "ok", version: 2 });
     } catch (err) {
       console.error("health: db error:", err.message);
       return send(res, 503, { status: "degraded", db: "down" });
